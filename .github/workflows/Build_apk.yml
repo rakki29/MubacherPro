@@ -74,7 +74,15 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
+      # Secrets Gradle Plugin يشترط وجود هذين الملفين وهما غير موجودين في الزيب
+      - name: Create empty .env files
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          touch .env.example
+          [ -f .env ] || touch .env
+
       - name: Build debug APK
+
         working-directory: ${{ env.PROJECT_DIR }}
         run: gradle assembleDebug --stacktrace
 
