@@ -54,8 +54,9 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK (accept licenses)
-        uses: android-actions/setup-android@v3
+      # الـ runner يحتوي Android SDK مثبّتاً مسبقاً، فنكتفي بقبول التراخيص
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
