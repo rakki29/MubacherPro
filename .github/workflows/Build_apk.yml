@@ -1,35 +1,43 @@
-name: Build Mubasher Pro APK
+name: Build APK
 on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Unzip project archive
+      - name: Unzip project
         run: |
+          mkdir -p proj
           ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
-          echo "Found zip: $ZIP_FILE"
           unzip -oq "$ZIP_FILE" -d proj
+          # إذا كان الـ Zip يحتوي على مجلد داخلي، نقوم بسحبه إلى المستوى المباشر لـ proj
+          if [ -d "proj/MubasherTV-main" ]; then
+            mv proj/MubasherTV-main/* proj/ 2>/dev/null || true
+          elif [ -d "proj/Mubasher_Pro_Project_Card-v2" ]; then
+            mv proj/Mubasher_Pro_Project_Card-v2/* proj/ 2>/dev/null || true
+          else
+            # التقاط أي مجلد آخر تم فكه داخله بشكل تلقائي
+            SUBDIR=$(find proj -mindepth 1 -maxdepth 1 -type d | head -n 1)
+            if [ -n "$SUBDIR" ]; then
+              mv "$SUBDIR"/* proj/ 2>/dev/null || true
+            fi
+          fi
           chmod +x proj/gradlew
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
-      - uses: gradle/actions/setup-gradle@v3
-
-      - name: Build Debug APK
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Build
         working-directory: proj
         run: |
-          ./gradlew assembleDebug --no-daemon
-
+          gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: Mubasher-Pro-Debug
+          name: Mubasher-apk
           path: proj/app/build/outputs/apk/debug/*.apk
