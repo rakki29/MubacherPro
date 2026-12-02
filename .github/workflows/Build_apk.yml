@@ -15,26 +15,96 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v4
 
-    - name: Unzip project archive automatically
+    - name: Unzip project archive & prepare files
       run: |
-        echo "Looking for zip files..."
         ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
         if [ -n "$ZIP_FILE" ]; then
-          echo "Found zip file: $ZIP_FILE. Extracting..."
           unzip -q "$ZIP_FILE" -d extracted_project
           if [ -d "extracted_project/MubasherTV-main" ]; then
             mv extracted_project/MubasherTV-main/* .
           else
             cp -r extracted_project/* .
           fi
-        else
-          echo "No zip file found, assuming files are already extracted."
         fi
-        
-        # إنشاء ملفات البيئة الوهمية لتجنب خطأ Secrets Plugin
-        touch .env
-        touch .env.example
+
+        # إنشاء ملفات البيئة لتجاوز فحص Secrets Plugin
+        touch .env .env.example
         echo "FIREBASE_APPCHECK_DEBUG_TOKEN=fake_token_for_build" > .env
+
+        # إصلاح مرجع الخطوط المفقودة في Type.kt باستخدام خطوط النظام الافتراضية
+        cat << 'EOF' > app/src/main/java/com/example/ui/theme/Type.kt
+        package com.example.ui.theme
+
+        import androidx.compose.material3.Typography
+        import androidx.compose.ui.text.TextStyle
+        import androidx.compose.ui.text.font.FontFamily
+        import androidx.compose.ui.text.font.FontWeight
+        import androidx.compose.ui.unit.sp
+
+        val CairoFontFamily = FontFamily.Default
+        val IbmPlexArabicFontFamily = FontFamily.Default
+
+        val MubasherTypography =
+          Typography(
+            headlineLarge =
+              TextStyle(
+                fontFamily = CairoFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 28.sp,
+                lineHeight = 36.sp,
+              ),
+            headlineMedium =
+              TextStyle(
+                fontFamily = CairoFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 22.sp,
+                lineHeight = 30.sp,
+              ),
+            titleLarge =
+              TextStyle(
+                fontFamily = CairoFontFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 18.sp,
+                lineHeight = 26.sp,
+              ),
+            titleMedium =
+              TextStyle(
+                fontFamily = IbmPlexArabicFontFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 16.sp,
+                lineHeight = 22.sp,
+              ),
+            bodyLarge =
+              TextStyle(
+                fontFamily = IbmPlexArabicFontFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+              ),
+            bodyMedium =
+              TextStyle(
+                fontFamily = IbmPlexArabicFontFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = 13.sp,
+                lineHeight = 19.sp,
+              ),
+            labelMedium =
+              TextStyle(
+                fontFamily = CairoFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                letterSpacing = 0.5.sp,
+              ),
+            labelSmall =
+              TextStyle(
+                fontFamily = IbmPlexArabicFontFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 11.sp,
+                lineHeight = 14.sp,
+              ),
+          )
+        EOF
 
     - name: Set up JDK 17
       uses: actions/setup-java@v4
