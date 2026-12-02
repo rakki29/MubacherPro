@@ -1,4 +1,4 @@
-  name: Build Mubasher Pro APK
+name: Build Mubasher Pro APK
 on:
   push:
     branches: [ main, master ]
@@ -12,16 +12,11 @@ jobs:
 
       - name: Unzip project archive
         run: |
-          # البحث التلقائي عن أي ملف zip مرفوع وفكه في مجلد proj
           ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
           echo "Found zip: $ZIP_FILE"
           unzip -oq "$ZIP_FILE" -d proj
-          
-          # التصحيحات السريعة داخل المجلد المفكوك (Type.json و google-services وغيرها إن لزم)
           touch proj/.env proj/.env.example
           echo "FIREBASE_APPCHECK_DEBUG_TOKEN=fake_token" > proj/.env
-
-          # ضبط package_name في google-services.json الوهمي داخل proj/app
           mkdir -p proj/app
           cat << 'EOF' > proj/app/google-services.json
           {
