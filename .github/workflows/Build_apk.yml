@@ -15,23 +15,7 @@ jobs:
           ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
           echo "Found zip: $ZIP_FILE"
           unzip -oq "$ZIP_FILE" -d proj
-          
-          touch proj/.env proj/.env.example
-          echo "FIREBASE_APPCHECK_DEBUG_TOKEN=fake_token" > proj/.env
-
-          mkdir -p proj/app
-          cat << 'EOF' > proj/app/google-services.json
-          {
-            "project_info": { "project_number": "123456789", "project_id": "mubasher-pro-fake" },
-            "client": [{
-              "client_info": { "mobilesdk_app_id": "1:123456789:android:123456", "android_client_info": { "package_name": "com.mubashertv.news" } },
-              "oauth_client": [],
-              "api_key": [{ "current_key": "AIzaFakeKey" }],
-              "services": { "analytics_service": { "status": 1 } }
-            }],
-            "configuration_version": "1"
-          }
-          EOF
+          chmod +x proj/gradlew
 
       - uses: actions/setup-java@v4
         with:
@@ -43,7 +27,6 @@ jobs:
       - name: Build Debug APK
         working-directory: proj
         run: |
-          chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
