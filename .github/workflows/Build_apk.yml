@@ -15,8 +15,10 @@ jobs:
           ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
           echo "Found zip: $ZIP_FILE"
           unzip -oq "$ZIP_FILE" -d proj
+          
           touch proj/.env proj/.env.example
           echo "FIREBASE_APPCHECK_DEBUG_TOKEN=fake_token" > proj/.env
+
           mkdir -p proj/app
           cat << 'EOF' > proj/app/google-services.json
           {
